@@ -32,3 +32,7 @@ Run with Sui CLI 1.78.1 in this repository.
 sui move build
 sui move test
 ```
+
+## License
+
+[MIT License](LICENSE) · Copyright (c) 2026 NemoProtocolLabs
