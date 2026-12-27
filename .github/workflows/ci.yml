@@ -1,0 +1,27 @@
+name: Verify anemone-v3
+on:
+  push:
+    branches: ['**']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  move:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install exact Sui compiler and verify upstream checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/anemone-sui
+          curl --retry 3 -fsSL https://github.com/MystenLabs/sui/releases/download/mainnet-v1.78.1/sui-mainnet-v1.78.1-ubuntu-x86_64.tgz -o /tmp/anemone-sui.tgz
+          echo '87ac74d50009d69419e617a017f1e46eb9c11e409238830d8b66e7f17456805e  /tmp/anemone-sui.tgz' | sha256sum --check
+          tar -xzf /tmp/anemone-sui.tgz -C /tmp/anemone-sui
+          compiler=$(find /tmp/anemone-sui -type f -name sui | head -n 1)
+          test -n "$compiler"
+          chmod +x "$compiler"
+          dirname "$compiler" >> "$GITHUB_PATH"
+      - run: sui --version
+      - run: sui move build
+      - run: sui move test

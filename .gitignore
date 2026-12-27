@@ -1,0 +1,5 @@
+build/
+.sui/
+.env*
+*.log
+.DS_Store
